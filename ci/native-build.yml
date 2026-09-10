@@ -106,6 +106,9 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: desktop
         run: python tests/native_e2e.py "test-results/native-platform/Installed app 测试/agent-desktop.exe"
+      - name: Record completed native UI tests
+        working-directory: desktop
+        run: python scripts/finalize-native-evidence.py
       - name: Upload installation packages and checksums
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
