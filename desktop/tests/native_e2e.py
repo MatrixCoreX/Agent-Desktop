@@ -120,7 +120,7 @@ try:
         checks.append("Windows wallet account displays and copies the full PUB_K1 key")
         if os.environ.get("DESKTOP_NATIVE_WALLET_ONLY") == "1":
             screenshot("wallet-public-key")
-            report = {"ok": True, "checks": checks}
+            report = {"ok": True, "binary": binary, "scope": "wallet", "checks": checks}
             (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
             print(json.dumps(report))
             raise SystemExit(0)

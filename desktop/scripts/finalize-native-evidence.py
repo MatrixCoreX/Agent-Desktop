@@ -11,5 +11,6 @@ if os.environ["DESKTOP_PACKAGE_PLATFORM"] == "windows-x64":
     expected = root / "test-results/native-platform/Installed app 测试/agent-desktop.exe"
     assert report["ok"] and Path(report["binary"]).resolve() == expected.resolve()
     manifest["native_ui_checks"] = report["checks"]
-    manifest["limits"].remove("full_native_ui_e2e_pending")
+    if report.get("scope") != "wallet":
+        manifest["limits"].remove("full_native_ui_e2e_pending")
 manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
