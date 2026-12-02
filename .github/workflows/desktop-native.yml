@@ -110,6 +110,7 @@ jobs:
         working-directory: desktop
         run: |
           set -euo pipefail
+          mkdir -p test-results/native-platform
           npm run build -- --target "$DESKTOP_NATIVE_TARGET" 2>&1 | tee test-results/native-platform/build.log
       - name: Inspect and smoke-test native packages
         working-directory: desktop
