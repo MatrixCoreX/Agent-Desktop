@@ -2,7 +2,7 @@
 
 独立的 Tauri 2 桌面工程，可连接已经运行服务的设备，也可直接管理桌面本地资产账户。客户端复用 `runtime/UI/src` 的页面，不运行远端服务、模型或技能。
 
-**桌面本地资产账户**支持密钥库、加密备份恢复、资产/Bancor 账户选择和原生确认签名。首页展示账户名称、公钥和备份状态，可直接进入资产/转账或 Bancor，无需登录设备。查看余额、公开流水和操作结果无需解锁；每笔买卖或转账都在原生窗口输入密码确认，密码不发送到服务器。独立模式要求资产服务节点支持 `asset_owner_v1`；从设备控制台进入时仍要求设备网关与 Core 同时支持该协议。不支持时明确提示，不伪造余额。详见 [独立资产工作区](desktop/docs/standalone-assets-20260911.md) 和 [后端接入说明](desktop/docs/asset-owner-backend-handoff-20260911.md)。各平台的安装包与原生验收记录位于 `installers/0.4.1/`。
+**桌面本地资产账户**支持密钥库、加密备份恢复、资产/Bancor 账户选择和原生确认签名。首页展示账户名称、公钥和备份状态，可直接进入资产/转账或 Bancor，无需登录设备。查看余额、公开流水和操作结果无需解锁；每笔买卖或转账都在原生窗口输入密码确认，密码不发送到服务器。独立模式要求资产服务节点支持 `asset_owner_v1`；从设备控制台进入时仍要求设备网关与 Core 同时支持该协议。不支持时明确提示，不伪造余额。详见 [独立资产工作区](desktop/docs/standalone-assets-20260911.md) 和 [后端接入说明](desktop/docs/asset-owner-backend-handoff-20260911.md)。
 
 **0.3.2 界面调整**：桌面本地账号与硬件账号共用资产总览、资产列表、转账表单、Bancor 行情和标准/SWAP 布局。资产页账户选择位于总览卡片内，Bancor 位于交易面板的余额上方；保留完整公钥展示和复制按钮。本地选项按“桌面本地账号 · 自定义名称 · 公钥”显示。本地资金操作提交后进入原生安全窗口确认；流水仅显示服务端实际返回的数据，v1 不支持的流水筛选暂禁用。后端适配见 [实施交接计划](desktop/docs/asset-owner-backend-handoff-20260911.md)。
 
@@ -12,7 +12,7 @@
 
 0.4.1 延续每账号独立加密、受限密钥进程与新版强密码备份，并增加各系统原生保护适配。Linux、Windows x64、Mac Apple 芯片和 Mac Intel 已完成原生包验收；Windows 另通过 20 项原生界面回归。详见 [本轮平台验收](desktop/docs/wallet-platform-validation-20260912.md)。旧账号首次正确解锁时迁移，公钥不变；旧备份可恢复，建议重新导出。实现与边界见 [密钥保护说明](desktop/docs/wallet-protection-20260911.md) 和 [Windows/Mac 原生保护](desktop/docs/wallet-platform-security-20260912.md)。
 
-Android 版复用设备控制台与本地资产功能，增加手机/平板布局、系统文件选择与 Android Keystore 保护。通用安装包位于 [Android 安装目录](installers/0.4.1/android/)，构建、系统要求及测试说明见 [Android 工程](desktop/android/README.md)。
+Android 版复用设备控制台与本地资产功能，增加手机/平板布局、系统文件选择与 Android Keystore 保护。构建、系统要求及测试说明见 [Android 工程](desktop/android/README.md)。
 
 0.3.11 将首页和账户安全窗口的语言切换与外观切换相邻排列在右侧。设备列表进入的控制台恢复网页 UI 的“交易”、APR 与奖励入口；只有首页“进入资产”的独立工作区使用 Bancor 名称并隐藏 APR / 奖励入口，切换本地或硬件账户不改变这一范围。
 
@@ -28,7 +28,9 @@ Android 版复用设备控制台与本地资产功能，增加手机/平板布�
 
 0.3.3 登录调整：连接设备后自动填入已保存的用户名及密码掩码，保存的用户 Key 同样适用；统一点击“登录”，移除单独的已保存登录按钮。编辑账户或密码后使用新输入。密码/Key 原文仍留在系统凭据库，前端只接收显示信息；设备间凭据独立，系统凭据库不可用时可手动输入。
 
-本次 Ubuntu 安装包为 [0.4.1](installers/0.4.1/linux/agent-desktop_0.4.1_amd64.deb)。安装包属于本地构建产物，不提交 Git。双击安装包，使用 Ubuntu 软件安装器安装，然后从应用菜单打开所选产品名称对应的桌面控制台。日常使用不需要 Rust、Node 或终端。
+从最近一次通过的构建中下载对应平台的安装包。Ubuntu 下载并解压构建产物后，双击 `.deb` 安装，再从应用菜单打开桌面控制台。日常使用不需要 Rust、Node 或终端。[Linux 构建产物](https://github.com/MatrixCoreX/Agent-Desktop/actions/workflows/desktop-linux.yml) · [Windows 和 macOS 构建产物](https://github.com/MatrixCoreX/Agent-Desktop/actions/workflows/desktop-native.yml)
+
+历史验收记录中的 `desktop/installers/` 和 `desktop/test-results/` 是当时保存安装包和日志的本地目录。当前构建的安装包和校验文件可从 GitHub Actions 下载。
 
 本地资产：在首页下拉选择账户，点击“进入资产”；工作区内可切换资产/转账与 Bancor。尚无账户时点击“创建 / 恢复账户”；先完成加密备份，再进行资金操作。首页只显示公钥，私钥不会显示或复制到页面。
 
@@ -50,7 +52,7 @@ Android 版复用设备控制台与本地资产功能，增加手机/平板布�
 
 广播和扫描结果始终是待验证地址。不会自动接受证书、导入系统根 CA、保存登录或发送账号。选择局域网结果后，仍需通过设备本地或已核验 SSH 获取公开 CA / 主机指纹。广播里的私有 CA 字段只用于显示配对表单，不能建立信任。
 
-设备端 Avahi 声明示例在 `deploy/agent-desktop-https.service`，端口须对应已验证可用的 HTTPS 服务。安装声明仅发布主机名、端口和协议类型，不发布账号、指纹、证书或私钥。桌面安装器不自动修改设备端服务。HTTPS 与原有 HTTP 并存的部署和验收说明见 [LAN 验证记录](desktop/docs/lan-discovery-validation.md)。 Mac 设备的独立 HTTPS 8443 入口及 HTTP 保留验证见 [162 部署记录](desktop/docs/host-162-https-validation.md)。
+设备端 Avahi 声明示例位于 `desktop/deploy/agent-desktop-https.service`，端口须对应已验证可用的 HTTPS 服务。安装声明仅发布主机名、端口和协议类型，不发布账号、指纹、证书或私钥。桌面安装器不自动修改设备端服务。HTTPS 与原有 HTTP 并存的部署和验收说明见 [LAN 验证记录](desktop/docs/lan-discovery-validation.md)。 Mac 设备的独立 HTTPS 8443 入口及 HTTP 保留验证见 [162 部署记录](desktop/docs/host-162-https-validation.md)。
 
 文件上传使用系统选择器与分块传输。保存附件时选择电脑上的目标位置，下载使用临时文件、长度校验和原子完成，支持进度与取消。音视频通过仅监听本机回环地址、带独立临时授权的媒体通道播放，远端流量继续加密。不会自动打开下载文件。动态 AiAPP 在独立受限窗口中打开，其 bridge 由设备的 manifest 合同和服务端权限继续约束。
 
@@ -63,13 +65,12 @@ Android 版复用设备控制台与本地资产功能，增加手机/平板布�
 ## 独立仓库开发
 
 ```bash
-git clone https://github.com/MatrixCoreX/RustClaw-Desktop.git
-cd RustClaw-Desktop
+git clone https://github.com/MatrixCoreX/Agent-Desktop.git
+cd Agent-Desktop
 git submodule update --init --depth 1
 ```
 
 `runtime` 是固定提交的共享 UI、产品身份和运行时打包工具来源。更新共享代码时，选择已核验的运行时提交，评审 `runtime` 子模块指针，然后让本仓库的构建与测试验证该组合。
-
 
 Windows / macOS 的依赖、构建、安装、权限与签名说明见 [平台指南](desktop/docs/windows-macos.md)。
 
@@ -99,6 +100,7 @@ npm run build
 ## 验证
 
 ```bash
+cd desktop
 python3 scripts/inventory.py
 python3 tests/native_e2e.py
 ```

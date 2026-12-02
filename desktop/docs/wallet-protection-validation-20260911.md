@@ -24,8 +24,8 @@
 
 这些检查不是独立安全审计。进程保留当前用户文件权限和本地 IPC；Argon2 工作区清零但不锁页，语言运行时、栈和寄存器临时副本不具备完整清除保证。已有旧备份不会因新备份生成而失效。更完整的边界见实现说明。
 
-- [安装包](../installers/0.4.0/linux/agent-desktop_0.4.0_amd64.deb)
-- [验收数据](../test-results/wallet-protection-0.4.0/validation.json)
-- [安装与真实文件校验](../test-results/wallet-protection-0.4.0/installation.json)
-- [Rust 最终日志](../test-results/wallet-protection-0.4.0/rust-final-acceptance.log)
-- [源文件校验](../test-results/wallet-protection-0.4.0/final-verification.json)
+- 安装包（历史产物 `desktop/installers/0.4.0/linux/agent-desktop_0.4.0_amd64.deb`）
+- 验收数据（历史产物 `desktop/test-results/wallet-protection-0.4.0/validation.json`）
+- 安装与真实文件校验（历史产物 `desktop/test-results/wallet-protection-0.4.0/installation.json`）
+- Rust 最终日志（历史产物 `desktop/test-results/wallet-protection-0.4.0/rust-final-acceptance.log`）
+- 源文件校验（历史产物 `desktop/test-results/wallet-protection-0.4.0/final-verification.json`）

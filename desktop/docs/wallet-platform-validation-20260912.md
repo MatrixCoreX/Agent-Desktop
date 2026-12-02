@@ -1,7 +1,7 @@
 # 0.4.1 平台验收：2026-09-12
 
 本轮源码修改均在 `desktop/`。仓库原有根 HEAD/index 保持原位，桌面端之外的 4031 个
-源文件与开始时一致；原有缓存和历史安装包保留。安装包统一位于 [0.4.1 目录](../installers/0.4.1/)。
+源文件与开始时一致；原有缓存和历史安装包保留。安装包统一位于 0.4.1 目录（历史产物 `desktop/installers/0.4.1/`）。
 
 ## 桌面安全升级
 
@@ -42,7 +42,7 @@ Windows 采用不链接 User32/GDI32 的独立 `agent-vault.exe`，强制设置�
   禁用备份、未导出钱包组件等检查通过。签名私钥不在 APK 内。
 - 产品名耦合自测/清单、双品牌 UI 构建、跨平台合同与存储所有权检查通过。
 
-详细测试数据及源文件哈希见 [Android manifest](../installers/0.4.1/android/manifest.json)。
+详细测试数据及源文件哈希见 Android manifest（历史产物 `desktop/installers/0.4.1/android/manifest.json`）。
 UI 测试只使用临时账户和合成交易；测试 APK 与发行 APK 分离。
 
 ## 尚未覆盖的范围
