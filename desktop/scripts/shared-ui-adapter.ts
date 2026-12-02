@@ -1,10 +1,10 @@
 import { adaptWalletUi } from "./wallet-ui-adapter";
 import path from 'node:path';
-import { normalizePath, type Plugin } from '../../UI/node_modules/vite/dist/node/index.js';
+import { normalizePath, type Plugin } from '../../runtime/UI/node_modules/vite/dist/node/index.js';
 
 /** Build-time adaptation only. Repository UI sources remain untouched and are never copied. */
 export function sharedUiAdapter(root: string): Plugin {
-  const uiRoot = normalizePath(path.resolve(root, '../UI/src')) + '/';
+  const uiRoot = normalizePath(path.resolve(root, '../runtime/UI/src')) + '/';
   const runtime = normalizePath(path.resolve(root, 'frontend/runtime.ts'));
   const components = normalizePath(path.resolve(root, 'frontend/SharedAdapters.tsx'));
   const once = (source: string, before: string, after: string, id: string) => {

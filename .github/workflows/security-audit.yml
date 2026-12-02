@@ -1,0 +1,59 @@
+name: Desktop dependency audit
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.13"
+      - name: Audit locked desktop npm dependencies
+        run: npm audit --prefix desktop --package-lock-only --audit-level=high
+      - name: Install the pinned RustSec CLI
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/cargo-audit-target
+        run: cargo install cargo-audit --version 0.22.2 --locked --root "$RUNNER_TEMP/cargo-audit-tool"
+      - name: Audit all native desktop lockfiles
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/cargo-audit-tool/bin:$PATH"
+          result=0
+          for lockfile in \
+            desktop/Cargo.lock \
+            desktop/platforms/windows/worker/Cargo.lock \
+            desktop/scripts/identity/Cargo.lock \
+            desktop/test-support/platform-check/Cargo.lock; do
+            test -s "$GITHUB_WORKSPACE/$lockfile"
+            report="$RUNNER_TEMP/rustsec-audit/$lockfile"
+            mkdir -p "$report"
+            printf '\n### %s\n\n' "$lockfile" >> "$GITHUB_STEP_SUMMARY"
+            audit_exit=0
+            cargo audit --json --file "$GITHUB_WORKSPACE/$lockfile" > "$report/audit.json" 2> "$report/stderr.log" || audit_exit=$?
+            python3 "$GITHUB_WORKSPACE/runtime/scripts/report_rust_dependency_audit.py" \
+              "$report/audit.json" --audit-exit-code "$audit_exit" --summary "$GITHUB_STEP_SUMMARY" || result=1
+          done
+          exit "$result"
+      - name: Retain dependency reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-rust-dependency-audit
+          path: ${{ runner.temp }}/rustsec-audit
+          if-no-files-found: warn

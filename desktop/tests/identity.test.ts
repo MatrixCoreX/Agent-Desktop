@@ -10,7 +10,7 @@ test('desktop menu projects selected identity while package, launcher and vault 
   const names = [];
   try {
     for (const fixture of ['brand-primary.toml', 'brand-alternate.toml']) {
-      const config = path.resolve(root, '../scripts/fixtures/product_identity', fixture);
+      const config = path.resolve(root, '../runtime/scripts/fixtures/product_identity', fixture);
       const expected = /^display_name\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(config, 'utf8'))![1];
       const result = spawnSync(process.execPath, ['scripts/build.mjs', '--prepare-only'], {cwd:root, env:{...process.env, APP_PRODUCT_IDENTITY_CONFIG:config}, encoding:'utf8'});
       assert.equal(result.status,0,result.stderr);

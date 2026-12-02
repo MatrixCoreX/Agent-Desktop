@@ -1,6 +1,6 @@
-@import '../../UI/src/index.css';
+@import '../../runtime/UI/src/index.css';
 @import './console.css';
-@source '../../UI/src';
+@source '../../runtime/UI/src';
 @source '.';
 
 .desktop-card .desktop-login-form{display:grid;gap:12px}

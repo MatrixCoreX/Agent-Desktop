@@ -1,7 +1,7 @@
 import { copy, useLanguage } from "../i18n";
 import { useRef, useState } from "react";
-import { NniPublicKeyDisplay } from "../../../UI/src/components/NniPublicKeyDisplay";
-import { formatNniOwnerPublicKey } from "../../../UI/src/lib/nni-owner-public-key";
+import { NniPublicKeyDisplay } from "../../../runtime/UI/src/components/NniPublicKeyDisplay";
+import { formatNniOwnerPublicKey } from "../../../runtime/UI/src/lib/nni-owner-public-key";
 import { openWallet, selectAccount, useWallet } from "../wallet/store";
 import { walletError } from "../wallet/errors";
 import { shortPublic } from "../wallet/amounts";

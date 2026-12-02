@@ -1,4 +1,4 @@
-import {defineConfig, mergeConfig} from '../../UI/node_modules/vite/dist/node/index.js';
+import {defineConfig, mergeConfig} from '../../runtime/UI/node_modules/vite/dist/node/index.js';
 import desktop from '../vite.config';
 import fs from 'node:fs';
 import path from 'node:path';

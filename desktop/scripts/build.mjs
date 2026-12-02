@@ -6,7 +6,7 @@ import {buildWindowsWorker} from './windows-worker.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const identityPath = process.env.APP_PRODUCT_IDENTITY_CONFIG
-  ? path.resolve(process.env.APP_PRODUCT_IDENTITY_CONFIG) : path.resolve(root, '../configs/product_identity.toml');
+  ? path.resolve(process.env.APP_PRODUCT_IDENTITY_CONFIG) : path.resolve(root, '../runtime/configs/product_identity.toml');
 // Reuse the repository's schema validator and projection. Arguments never pass through a shell.
 const identity = spawnSync('cargo', ['run', '--quiet', '--locked', '--manifest-path', path.join(root, 'scripts/identity/Cargo.toml')], {
   cwd: path.resolve(root, '..'),
@@ -43,9 +43,11 @@ if (runtimeReleaseDir) {
     console.error('embedded_runtime_target_release_tag_and_python_required');
     process.exit(1);
   }
+  const sourceRoot = process.env.APP_DESKTOP_RUNTIME_SOURCE_ROOT?.trim();
+  const runtimeSource = sourceRoot ? path.resolve(sourceRoot) : path.resolve(root, '../runtime');
   const embedded = path.resolve(root, '.build/embedded-runtime');
   const prepared = spawnSync('python3', [path.resolve(root, 'scripts/prepare-macos-runtime-bundle.py'),
-    '--source-root', path.resolve(root, '..'), '--release-dir', path.resolve(runtimeReleaseDir),
+    '--source-root', runtimeSource, '--release-dir', path.resolve(runtimeReleaseDir),
     '--output', embedded, '--target', target, '--release-tag', releaseTag,
     '--python-runtime-root', path.resolve(pythonRuntime)], {
     cwd: path.resolve(root, '..'), stdio: 'inherit', env: process.env,

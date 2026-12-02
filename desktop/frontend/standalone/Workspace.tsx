@@ -1,8 +1,8 @@
 import { copy, LanguageToggle, useLanguage } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { PRODUCT_DISPLAY_NAME } from "../../../UI/src/lib/product-identity";
-import { UiDialogProvider } from "../../../UI/src/components/UiDialogProvider";
+import { PRODUCT_DISPLAY_NAME } from "../../../runtime/UI/src/lib/product-identity";
+import { UiDialogProvider } from "../../../runtime/UI/src/components/UiDialogProvider";
 import { walletError } from "../wallet/errors";
 import { clearStandaloneRuntime } from "../runtime";
 import { connectNode, type AssetConnection, type NodeList, type AssetNode } from "./network";

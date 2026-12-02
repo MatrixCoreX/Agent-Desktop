@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 # shellcheck source=/dev/null
-source "${REPO_ROOT}/scripts/product_identity.sh"
+source "${REPO_ROOT}/runtime/scripts/product_identity.sh"
 
 usage() {
   cat >&2 <<'EOF'

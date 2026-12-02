@@ -1,5 +1,5 @@
 #[allow(dead_code)]
-#[path = "../crates/claw-core/src/product_identity.rs"]
+#[path = "../runtime/crates/claw-core/src/product_identity.rs"]
 mod product_identity;
 
 fn main() {
@@ -7,7 +7,7 @@ fn main() {
     if std::env::var_os("APP_PRODUCT_IDENTITY_CONFIG").is_none() {
         std::env::set_var(
             "APP_PRODUCT_IDENTITY_CONFIG",
-            root.join("../configs/product_identity.toml"),
+            root.join("../runtime/configs/product_identity.toml"),
         );
     }
     println!("cargo:rerun-if-env-changed=APP_PRODUCT_IDENTITY_CONFIG");
@@ -15,7 +15,7 @@ fn main() {
         "cargo:rerun-if-changed={}",
         std::env::var("APP_PRODUCT_IDENTITY_CONFIG").unwrap()
     );
-    println!("cargo:rerun-if-changed=../crates/claw-core/src/product_identity.rs");
+    println!("cargo:rerun-if-changed=../runtime/crates/claw-core/src/product_identity.rs");
     println!(
         "cargo:rustc-env=DESKTOP_DISPLAY_NAME={}",
         product_identity::product_identity().display_name()

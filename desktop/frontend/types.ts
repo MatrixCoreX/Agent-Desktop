@@ -1,4 +1,4 @@
-import type { AuthIdentityResponse } from '../../UI/src/types/api';
+import type { AuthIdentityResponse } from '../../runtime/UI/src/types/api';
 export type Connection = {kind: 'https'; origin: string; ca_pem: string | null; ca_sha256: string | null}
   | {kind: 'local'; origin: string}
   | {kind: 'ssh'; host: string; port: number; username: string; host_key_sha256: string; webd_port: number};

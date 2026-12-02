@@ -1,6 +1,6 @@
 import { connectionLabel } from './connection-label';
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { AuthIdentityResponse } from '../../UI/src/types/api';
+import type { AuthIdentityResponse } from '../../runtime/UI/src/types/api';
 import { scopedStorage } from './storage';
 import { createTransport } from './transport';
 import type { SessionInfo } from './types';

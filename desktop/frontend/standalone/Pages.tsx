@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
-import { useBancorRuntime } from "../../../UI/src/hooks/useBancorRuntime";
-import { useAssetTransferHistoryRuntime } from "../../../UI/src/hooks/useAssetTransferHistoryRuntime";
+import { useBancorRuntime } from "../../../runtime/UI/src/hooks/useBancorRuntime";
+import { useAssetTransferHistoryRuntime } from "../../../runtime/UI/src/hooks/useAssetTransferHistoryRuntime";
 import { AssetsPage, BancorPage } from "../wallet/pages";
 import { marketFetch, type AssetConnection, type AssetNode } from "./network";
 import { openWallet, useWallet } from "../wallet/store";

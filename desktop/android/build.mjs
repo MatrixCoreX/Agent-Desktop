@@ -13,7 +13,7 @@ function run(command,args,options={}) {
 for(const key of ['JAVA_HOME','ANDROID_HOME','NDK_HOME']) {
   if(!process.env[key] || !fs.existsSync(process.env[key])) throw new Error(`${key} is required`);
 }
-const config=process.env.APP_PRODUCT_IDENTITY_CONFIG || path.resolve(root,'../configs/product_identity.toml');
+const config=process.env.APP_PRODUCT_IDENTITY_CONFIG || path.resolve(root,'../runtime/configs/product_identity.toml');
 const identity=JSON.parse(run('cargo',['run','--quiet','--locked','--manifest-path','scripts/identity/Cargo.toml'],{
   env:{...process.env,APP_PRODUCT_IDENTITY_CONFIG:config},stdio:['ignore','pipe','inherit'],encoding:'utf8',
 }).stdout);

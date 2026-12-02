@@ -34,7 +34,7 @@ Mac 安装 Xcode Command Line Tools；在需要制作 DMG 的构建机上安装�
 
 ```text
 node scripts/check-dependencies.mjs
-npm ci --prefix ../UI
+npm ci --prefix ../runtime/UI
 npm ci
 npm run lint
 npm test

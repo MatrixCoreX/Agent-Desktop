@@ -1,10 +1,10 @@
 import { useCallback, useState, type ComponentProps } from "react";
-import { AssetsPage as SharedAssetsPage } from "../../../UI/src/components/AssetsPage";
-import { BancorPage as SharedBancorPage } from "../../../UI/src/components/BancorPage";
-import { parseBancorSlippagePercent } from "../../../UI/src/hooks/useBancorRuntime";
-import { BANCOR_CANDLE_AUTO_REFRESH_SECONDS } from "../../../UI/src/lib/bancor-refresh";
-import { validateNniOwnerPublicKey } from "../../../UI/src/lib/nni-owner-public-key";
-import type { NniBancorAccountResponse } from "../../../UI/src/types/api";
+import { AssetsPage as SharedAssetsPage } from "../../../runtime/UI/src/components/AssetsPage";
+import { BancorPage as SharedBancorPage } from "../../../runtime/UI/src/components/BancorPage";
+import { parseBancorSlippagePercent } from "../../../runtime/UI/src/hooks/useBancorRuntime";
+import { BANCOR_CANDLE_AUTO_REFRESH_SECONDS } from "../../../runtime/UI/src/lib/bancor-refresh";
+import { validateNniOwnerPublicKey } from "../../../runtime/UI/src/lib/nni-owner-public-key";
+import type { NniBancorAccountResponse } from "../../../runtime/UI/src/types/api";
 import { DesktopAssetAccountContext } from "./context";
 import { amountUnits, displayUnits } from "./amounts";
 import { openWallet, useAccountContext } from "./store";

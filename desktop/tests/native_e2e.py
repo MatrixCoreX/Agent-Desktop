@@ -114,7 +114,7 @@ try:
         native("request_start", {"sessionId": info["id"], "spec": {"path": "/v1/health", "method": "GET", "headers": {header: "blocked"}, "has_body": False}}, True)
     checks.append("renderer authentication and proxy header injection rejected")
     # Compile the actual production adapter for WebDriver injection, never ship a test IPC.
-    transport_source = subprocess.run(["node", "-e", "process.stdout.write(require('../UI/node_modules/esbuild').buildSync({entryPoints:['frontend/transport.ts'],bundle:true,format:'iife',globalName:'DesktopTransport',write:false}).outputFiles[0].text)"], cwd=ROOT, check=True, text=True, capture_output=True).stdout
+    transport_source = subprocess.run(["node", "-e", "process.stdout.write(require('../runtime/UI/node_modules/esbuild').buildSync({entryPoints:['frontend/transport.ts'],bundle:true,format:'iife',globalName:'DesktopTransport',write:false}).outputFiles[0].text)"], cwd=ROOT, check=True, text=True, capture_output=True).stdout
     execute(transport_source + ";window.desktopTestTransport=DesktopTransport;return true;")
     upload_started = time.monotonic()
     upload = execute("""const done=arguments[arguments.length-1]; const sessionId=arguments[0];

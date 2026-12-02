@@ -1,4 +1,4 @@
-import { formatNniOwnerPublicKey } from "../../../UI/src/lib/nni-owner-public-key";
+import { formatNniOwnerPublicKey } from "../../../runtime/UI/src/lib/nni-owner-public-key";
 import { displayUnits, shortPublic, movementSign } from "./amounts";
 import { useDesktopAssetAccount } from "./context";
 import { getLanguage } from "../i18n";

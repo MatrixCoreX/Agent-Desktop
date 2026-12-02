@@ -10,7 +10,7 @@ import { friendlyError } from './errors';
 import { forgetDeviceStorage } from './storage';
 import { initializeRuntime, desktopLogout } from './runtime';
 import type { LoginInput, LoginResult, Profile, SessionInfo } from './types';
-import { PRODUCT_DISPLAY_NAME } from '../../UI/src/lib/product-identity';
+import { PRODUCT_DISPLAY_NAME } from '../../runtime/UI/src/lib/product-identity';
 import { version as desktopVersion } from '../package.json';
 import { selectAccount } from './wallet/store';
 import { HomeAccounts } from './standalone/HomeAccounts';
@@ -26,7 +26,7 @@ const root = createRoot(document.getElementById('root')!);
 async function openConsole(info: SessionInfo) {
   initializeRuntime(info);
   const [{default: App}, {UiDialogProvider}] = await Promise.all([
-    import('../../UI/src/App'), import('../../UI/src/components/UiDialogProvider'),
+    import('../../runtime/UI/src/App'), import('../../runtime/UI/src/components/UiDialogProvider'),
   ]);
   root.render(<><DeviceBar info={info} /><div className="desktop-console"><UiDialogProvider><App /></UiDialogProvider></div><Downloads /></>);
   document.addEventListener('click', e => {

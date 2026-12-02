@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 test('shared UI adaptation is active for native and Vite-normalized Windows paths', () => {
   const plugin = sharedUiAdapter(root);
   const transform = plugin.transform as (source: string, id: string) => {code: string} | undefined;
-  const filename = path.resolve(root, '../UI/src/App.tsx');
+  const filename = path.resolve(root, '../runtime/UI/src/App.tsx');
   const source = fs.readFileSync(filename, 'utf8');
   for (const id of [filename, filename.replaceAll('\\', '/')]) {
     const output = transform(source.replaceAll(/\r?\n/g, '\r\n'), id)?.code;
@@ -27,7 +27,7 @@ test('shared UI adaptation is active for native and Vite-normalized Windows path
 
 test('shared UI adaptation rejects a new raw fetch or an unreviewed transport call', () => {
   const transform = sharedUiAdapter(root).transform as (source: string, id: string) => {code: string} | undefined;
-  const filename = path.resolve(root, '../UI/src/App.tsx');
+  const filename = path.resolve(root, '../runtime/UI/src/App.tsx');
   const source = fs.readFileSync(filename, 'utf8');
   for (const suffix of ['\nfetch("/v1/unreviewed");', '\nruntimeApiFetch("/v1/unreviewed");']) {
     assert.throws(() => transform(source + suffix, filename), /Shared UI fetch inventory changed/);
@@ -37,7 +37,7 @@ test('shared UI adaptation rejects a new raw fetch or an unreviewed transport ca
 test('shared account pages preserve layout while local transfer uses native confirmation', () => {
   const transform = sharedUiAdapter(root).transform as (source: string, id: string) => {code: string} | undefined;
   for (const name of ['AssetsPage', 'BancorPage', 'AssetTransferDialog']) {
-    const filename = path.resolve(root, `../UI/src/components/${name}.tsx`);
+    const filename = path.resolve(root, `../runtime/UI/src/components/${name}.tsx`);
     const source = fs.readFileSync(filename, 'utf8');
     // Git can already check out CRLF on Windows. Construct each line-ending
     // variant explicitly; replacing bare LF would create invalid CRCRLF input.
@@ -58,7 +58,7 @@ test('shared account pages preserve layout while local transfer uses native conf
 
 test('AiAPP downloads keep native delivery while previews keep the shared endpoint', () => {
   const transform = sharedUiAdapter(root).transform as (source: string, id: string) => {code: string} | undefined;
-  const filename = path.resolve(root, '../UI/src/components/AippPage.tsx');
+  const filename = path.resolve(root, '../runtime/UI/src/components/AippPage.tsx');
   const source = fs.readFileSync(filename, 'utf8');
   const output = transform(source, filename)?.code ?? '';
   assert.ok(output.includes('<DesktopAipp key={`${selectedApp.skill_name}:${requestScope}`}'));
@@ -69,7 +69,7 @@ test('AiAPP downloads keep native delivery while previews keep the shared endpoi
   assert.ok(output.includes('artifactRequest.current?.abort()'));
   assert.throws(() => transform(source.replace('artifact.download_url, controller.signal)', 'artifact.download_url)'), filename), /Shared UI contract changed/);
 
-  const viewerFilename = path.resolve(root, '../UI/src/components/AippImageViewer.tsx');
+  const viewerFilename = path.resolve(root, '../runtime/UI/src/components/AippImageViewer.tsx');
   const viewerSource = fs.readFileSync(viewerFilename, 'utf8');
   const viewerOutput = transform(viewerSource, viewerFilename)?.code ?? '';
   assert.ok(viewerOutput.includes('if (mode === "single") { await desktopDownload(image.downloadUrl, image.filename); setDownloadState("idle"); return; }'));
@@ -78,7 +78,7 @@ test('AiAPP downloads keep native delivery while previews keep the shared endpoi
 
 test('chat media keeps the native authenticated bridge ahead of browser-session streaming', () => {
   const transform = sharedUiAdapter(root).transform as (source: string, id: string) => {code: string} | undefined;
-  const filename = path.resolve(root, '../UI/src/components/ChatPage.tsx');
+  const filename = path.resolve(root, '../runtime/UI/src/components/ChatPage.tsx');
   const source = fs.readFileSync(filename, 'utf8');
   for (const id of [filename, filename.replaceAll('\\', '/')]) for (const newline of ['\n', '\r\n']) {
     const output = transform(source.replaceAll(/\r?\n/g, newline), id)?.code ?? '';

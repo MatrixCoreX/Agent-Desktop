@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { normalizePath } from '../../UI/node_modules/vite/dist/node/index.js';
+import { normalizePath } from '../../runtime/UI/node_modules/vite/dist/node/index.js';
 
 /** Desktop-only slots: one shared page layout, native account data and signing. */
 export function adaptWalletUi(source: string, id: string, root: string, uiRoot: string): string {

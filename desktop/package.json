@@ -8,10 +8,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:ui": "node ../UI/node_modules/vite/bin/vite.js build --config vite.config.ts",
+    "build:ui": "node ../runtime/UI/node_modules/vite/bin/vite.js build --config vite.config.ts",
     "build": "node scripts/build.mjs",
-    "test": "node --import ../UI/node_modules/tsx/dist/loader.mjs --test tests/*.test.ts",
-    "lint": "node ../UI/node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "test": "node --import ../runtime/UI/node_modules/tsx/dist/loader.mjs --test tests/*.test.ts",
+    "lint": "node ../runtime/UI/node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "dev": "node scripts/build.mjs --dev"
   },
   "devDependencies": {

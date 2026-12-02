@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { appStorageKey, productCopy } from "../../UI/src/lib/product-identity";
+import { appStorageKey, productCopy } from "../../runtime/UI/src/lib/product-identity";
 import english from "./i18n/en.json";
 
 export type Language = "zh" | "en";

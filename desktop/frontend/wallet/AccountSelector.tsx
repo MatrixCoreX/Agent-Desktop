@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
-import { NniPublicKeyDisplay } from "../../../UI/src/components/NniPublicKeyDisplay";
-import { formatNniOwnerPublicKey } from "../../../UI/src/lib/nni-owner-public-key";
+import { NniPublicKeyDisplay } from "../../../runtime/UI/src/components/NniPublicKeyDisplay";
+import { formatNniOwnerPublicKey } from "../../../runtime/UI/src/lib/nni-owner-public-key";
 import { lockWallet, openWallet, selectAccount, useWallet } from "./store";
 import { shortPublic } from "./amounts";
 import { walletError } from "./errors";

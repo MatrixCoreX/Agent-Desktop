@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { AippCatalogItem } from '../../UI/src/types/api';
+import type { AippCatalogItem } from '../../runtime/UI/src/types/api';
 import { desktopOpenAipp } from './runtime';
 import { friendlyError } from './errors';
 export function DesktopAipp({app, lang}: {app: AippCatalogItem; lang: 'zh' | 'en'}) {
