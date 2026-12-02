@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -40,6 +41,7 @@ class RuntimeBundleTest(unittest.TestCase):
         python_bin.chmod(0o755)
         return source, release, output, platform, python_runtime
 
+    @unittest.skipIf(os.name == "nt", "The bootstrap launcher fixture uses a POSIX shell")
     def test_stages_signed_release_and_neutral_bootstrap(self):
         with tempfile.TemporaryDirectory() as directory:
             source, release, output, platform, python_runtime = self.fixture(Path(directory))
