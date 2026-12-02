@@ -91,6 +91,7 @@ jobs:
           npm test
           python tests/package_payload_test.py
           python tests/runtime_bundle_test.py
+          python tests/macos_installer_contract_test.py
           npm run build:ui
       - name: Native protocol and security tests
         working-directory: desktop
@@ -122,6 +123,11 @@ jobs:
       - name: Record completed native UI tests
         working-directory: desktop
         run: python scripts/finalize-native-evidence.py
+      - name: Record desktop and runtime source revisions
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$SOURCE_COMMIT" > desktop/releases/native/SOURCE_COMMIT
+          git -C runtime rev-parse HEAD > desktop/releases/native/RUNTIME_SOURCE_COMMIT
       - name: Upload installation packages and checksums
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

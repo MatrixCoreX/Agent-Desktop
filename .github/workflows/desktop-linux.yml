@@ -41,6 +41,7 @@ jobs:
           node --import ./runtime/UI/node_modules/tsx/dist/loader.mjs --import ./runtime/UI/test/product-identity-setup.ts --test runtime/UI/src/lib/nni-owner-public-key.test.ts
           python3 desktop/tests/package_payload_test.py
           python3 desktop/tests/runtime_bundle_test.py
+          python3 desktop/tests/macos_installer_contract_test.py
           npm run build --prefix desktop
           mkdir "${RUNNER_TEMP}/desktop-package"
           debs=(desktop/target/release/bundle/deb/*.deb)
