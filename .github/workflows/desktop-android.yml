@@ -50,6 +50,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           key: desktop-android-release
+          cache-on-failure: true
           workspaces: desktop -> target
       - name: Build and inspect a release APK with the run's test key
         run: |
@@ -88,7 +89,8 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ANDROID_SIGNING_KEYSTORE" \
             --ks-key-alias mobile-release --ks-pass "file:$ANDROID_SIGNING_PASSWORD_FILE" \
             --out "$runner/previous-test-key.apk" "$runner/previous.apk"
-          (cd desktop/gen/android && ./gradlew :app:assembleUniversalReleaseAndroidTest)
+          # The release step already built the Rust libraries through the Tauri CLI.
+          (cd desktop/gen/android && ./gradlew :app:assembleUniversalReleaseAndroidTest -x :app:rustBuildUniversalRelease)
           test_apk=$(find desktop/android/project/app/build/outputs/apk/androidTest -name '*.apk' -print -quit)
           test -f "$test_apk"
           sudo chmod 0666 /dev/kvm
