@@ -1,0 +1,108 @@
+name: Verify Android desktop companion
+"on":
+  push:
+    branches: [main, "ci/platform-sync-*"]
+    paths: ['desktop/**', 'runtime', '.github/workflows/desktop-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "4"
+      NDK_VERSION: "28.2.13676358"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Set up Android and Rust
+        run: |
+          set -euo pipefail
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK_VERSION" "emulator" "system-images;android-36;google_apis;x86_64"
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup default 1.97.1
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-cryptography python3-pil
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          key: desktop-android-release
+          workspaces: desktop -> target
+      - name: Build and inspect a release APK with the run's test key
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]]
+          npm ci --prefix runtime/UI
+          npm ci --prefix desktop
+          keydir="$(mktemp -d)"
+          report="$RUNNER_TEMP/android-package"
+          mkdir "$report"
+          echo "ANDROID_SIGNING_KEYSTORE=$keydir/test.p12" >> "$GITHUB_ENV"
+          echo "ANDROID_SIGNING_PASSWORD_FILE=$keydir/password" >> "$GITHUB_ENV"
+          export ANDROID_SIGNING_KEYSTORE="$keydir/test.p12"
+          export ANDROID_SIGNING_PASSWORD_FILE="$keydir/password"
+          (umask 077; openssl rand -hex 24 > "$ANDROID_SIGNING_PASSWORD_FILE")
+          keytool -genkeypair -alias mobile-release -keyalg RSA -keysize 2048 -validity 10 -storetype PKCS12 \
+            -keystore "$ANDROID_SIGNING_KEYSTORE" -storepass:file "$ANDROID_SIGNING_PASSWORD_FILE" -dname "CN=CI test key"
+          mkdir -p desktop/gen
+          ln -s ../android/project desktop/gen/android
+          (cd desktop && node android/build.mjs --target aarch64 armv7 x86_64)
+          apk=$(find desktop/android/project/app/build/outputs/apk -name '*universal*release.apk' -print -quit)
+          test -f "$apk"
+          cp "$apk" "$report/android-release-test-key.apk"
+          python3 desktop/android/inspect_apk.py "$report/android-release-test-key.apk" --output "$report/manifest.json"
+          printf '%s\n' "$GITHUB_SHA" > "$report/SOURCE_COMMIT"
+          git -C runtime rev-parse HEAD > "$report/RUNTIME_SOURCE_COMMIT"
+          (cd "$report" && sha256sum android-release-test-key.apk SOURCE_COMMIT RUNTIME_SOURCE_COMMIT > SHA256SUMS)
+      - name: Verify an in-place upgrade and the actual Android clipboard
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/android-package"
+          runner="$RUNNER_TEMP/android-emulator"
+          mkdir "$runner"
+          curl --fail --location --retry 3 -o "$runner/previous.apk" \
+            https://github.com/MatrixCoreX/RustClaw-Client-Releases/releases/download/v0.4.1/agent-mobile_0.4.1_universal.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$ANDROID_SIGNING_KEYSTORE" \
+            --ks-key-alias mobile-release --ks-pass "file:$ANDROID_SIGNING_PASSWORD_FILE" \
+            --out "$runner/previous-test-key.apk" "$runner/previous.apk"
+          (cd desktop/gen/android && ./gradlew :app:assembleUniversalReleaseAndroidTest)
+          test_apk=$(find desktop/android/project/app/build/outputs/apk/androidTest -name '*.apk' -print -quit)
+          test -f "$test_apk"
+          sudo chmod 0666 /dev/kvm
+          avdmanager create avd -n desktop-test -k 'system-images;android-36;google_apis;x86_64' --force <<< no
+          emulator -avd desktop-test -port 5556 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > "$runner/emulator.log" 2>&1 &
+          trap 'adb -s emulator-5556 emu kill >/dev/null 2>&1 || true' EXIT
+          timeout 5m bash -c 'adb -s emulator-5556 wait-for-device; until [[ "$(adb -s emulator-5556 shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          adb -s emulator-5556 shell input keyevent 82
+          adb -s emulator-5556 install "$runner/previous-test-key.apk"
+          package=org.agent_runtime.mobile
+          previous=$(adb -s emulator-5556 shell dumpsys package "$package" | sed -n '/firstInstallTime=/{p;q;}')
+          test -n "$previous"
+          adb -s emulator-5556 install -r "$report/android-release-test-key.apk"
+          current=$(adb -s emulator-5556 shell dumpsys package "$package")
+          grep -F "$previous" <<< "$current"
+          grep 'versionCode=4002' <<< "$current"
+          adb -s emulator-5556 install "$test_apk"
+          adb -s emulator-5556 forward tcp:8766 tcp:8765
+          adb -s emulator-5556 shell am instrument -w -e class org.agent_runtime.mobile.UiHarnessTest \
+            org.agent_runtime.mobile.test/androidx.test.runner.AndroidJUnitRunner > "$runner/instrumentation.log" 2>&1 &
+          timeout 90 bash -c 'until (printf "" > /dev/tcp/127.0.0.1/8766) 2>/dev/null; do sleep 1; done'
+          /usr/bin/python3 desktop/android/ui_acceptance.py --serial emulator-5556 --output "$report/ui"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: android-test-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/android-package
+            ${{ runner.temp }}/android-emulator/*.log
+          if-no-files-found: warn

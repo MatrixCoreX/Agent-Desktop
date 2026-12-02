@@ -2,14 +2,20 @@
   "identifier": "org.agent-runtime.mobile",
   "app": {
     "security": {
-      "capabilities": ["main", "aipp", "wallet", "mobile-export"],
+      "capabilities": [
+        "main",
+        "aipp",
+        "wallet",
+        "mobile-export"
+      ],
       "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: device:; media-src 'self' blob: http://127.0.0.1:*; connect-src ipc: http://ipc.localhost 'self' blob:; frame-src device: http://device.localhost blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
     }
   },
   "bundle": {
     "targets": [],
     "android": {
-      "minSdkVersion": 26
+      "minSdkVersion": 26,
+      "versionCode": 4002
     }
   },
   "build": {

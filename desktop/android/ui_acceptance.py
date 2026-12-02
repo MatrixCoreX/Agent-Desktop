@@ -195,21 +195,25 @@ def run(driver):
         while driver.call('savedDocument')!='Synthetic mobile export' and time.monotonic()<end: time.sleep(.2)
         assert driver.call('savedDocument')=='Synthetic mobile export'
         checks.append('150% system font without horizontal overflow and real Blob-to-SAF export')
+        display_key = 'PUB_K1_' + account['public_key']
+        assert driver.execute("return document.querySelector('[data-home-account] code').textContent") == display_key
         driver.tap('[data-home-account] button[aria-label="复制完整公钥"]')
         end=time.monotonic()+3
-        while driver.call('clipboard')!=account['public_key'] and time.monotonic()<end: time.sleep(.1)
-        assert driver.call('clipboard')==account['public_key']
+        while driver.call('clipboard')!=display_key and time.monotonic()<end: time.sleep(.1)
+        assert driver.call('clipboard')==display_key
         fixture.standalone_api=StandaloneApi(fixture.local_origin,second['public_key'])
         node=driver.native('wallet_add_node',{'origin':fixture.local_origin})
         driver.native('wallet_connect_node',{'nodeId':node['id']})
         driver.execute('document.querySelector("[data-home-open=assets]").click()')
         driver.wait('return !!document.querySelector("[data-assets-list-ready]")')
         driver.layout('assets')
+        assert driver.execute("return document.querySelector('[data-assets-account-selector] code').textContent") == display_key
         assert not driver.execute('return [...document.querySelectorAll("button")].some(b=>/获取奖励|获得奖励/.test(b.textContent))')
         transfer_form(driver.execute,driver.rpc,'android',driver.native,driver.switch,'main','wallet',second,fixture,driver.screenshot)
         driver.execute('[...document.querySelectorAll(".desktop-asset-header nav button")].find(b=>b.textContent.trim()==="Bancor").click()')
         driver.wait('return !!document.querySelector("#bancor-trade-panel")')
         driver.layout('bancor')
+        assert driver.execute("return document.querySelector('[data-bancor-account-selector] code').textContent") == display_key
         assert not driver.execute('return !!document.querySelector("[data-bancor-open-apr]")')
         bancor_form(driver.execute,driver.rpc,'android',driver.native,driver.switch,'main','wallet',fixture,driver.screenshot)
         assert len(fixture.standalone_api.verified)==2

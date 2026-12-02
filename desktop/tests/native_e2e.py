@@ -269,6 +269,35 @@ try:
     checks.append("visible password login form enters shared console with real 32-character CSRF contract")
     from local_e2e import run as local_acceptance
     local_acceptance(execute, native, screenshot, checks, wait_text, FIXTURE.local_origin)
+    if WINDOWS:
+        execute("location.reload();return true;")
+        wait_text("管理你的设备")
+        home = rpc("GET", f"/session/{session_id}/window")
+        execute("window.__TAURI_INTERNALS__.invoke('wallet_open');return true;")
+        for _ in range(100):
+            handles = rpc("GET", f"/session/{session_id}/window/handles")
+            if len(handles) == 2:
+                break
+            time.sleep(.1)
+        else:
+            raise AssertionError("wallet manager did not open")
+        rpc("POST", f"/session/{session_id}/window", {"handle": next(handle for handle in handles if handle != home)})
+        wait_text("设置密钥库密码")
+        native("wallet_initialize", {"password": "fixture-vault-password"})
+        wallet_account = native("wallet_create", {"name": "Public-key clipboard fixture"})
+        rpc("DELETE", f"/session/{session_id}/window")
+        rpc("POST", f"/session/{session_id}/window", {"handle": home})
+        execute("location.reload();return true;")
+        display_key = "PUB_K1_" + wallet_account["public_key"]
+        wait_text(display_key)
+        assert execute("return document.querySelector('[data-home-account] code').textContent") == display_key
+        button = rpc("POST", f"/session/{session_id}/element", {"using": "css selector",
+            "value": '[data-home-account] button[aria-label="复制完整公钥"]'})
+        rpc("POST", f"/session/{session_id}/element/{button['element-6066-11e4-a52e-4f735466cecf']}/click", {})
+        wait_text("已复制")
+        clipboard = subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True).strip()
+        assert clipboard == display_key
+        checks.append("Windows wallet account displays and copies the full PUB_K1 key")
     (OUT / "report.json").write_text(json.dumps({"ok": True, "binary":binary, "checks": checks, "measurements":measurements, "requests": FIXTURE.requests}, ensure_ascii=False, indent=2))
     print(json.dumps({"ok": True, "checks": checks}, ensure_ascii=False, indent=2))
 finally:
