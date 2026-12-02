@@ -1,4 +1,51 @@
-# 桌面客户端
+# Agent Desktop
+
+Agent Desktop is a Tauri 2 client for connecting to your agent devices and managing local asset accounts. It uses the shared runtime UI and supports Linux, Windows, and macOS.
+
+[中文说明](#中文)
+
+## Install
+
+Open the latest successful build for your platform and download its artifact. The artifact includes the package, checksums, and the source commits used for the build.
+
+| Platform | Installer | Builds |
+| --- | --- | --- |
+| Linux x64 | Extract the artifact and open the `.deb` in the Ubuntu software installer. | [Linux builds](https://github.com/MatrixCoreX/Agent-Desktop/actions/workflows/desktop-linux.yml) |
+| Windows x64 | Run the setup `.exe` or install the `.msi`. The client uses Microsoft WebView2. | [Native builds](https://github.com/MatrixCoreX/Agent-Desktop/actions/workflows/desktop-native.yml) |
+| macOS | Choose the Apple silicon or Intel build, open the `.dmg`, and drag the app to Applications. | [Native builds](https://github.com/MatrixCoreX/Agent-Desktop/actions/workflows/desktop-native.yml) |
+
+See the platform guide for system requirements, package signing, and upgrades. The Android companion has its own build and test instructions. [Windows and macOS guide](desktop/docs/windows-macos.md) · [Android guide](desktop/android/README.md)
+
+## Connect to a device
+
+1. Open **Add device** and give the device a name.
+2. Choose **Local HTTP** for a service on the same computer, or use HTTPS or SSH for another device. For private HTTPS certificates or new SSH hosts, verify the fingerprint through a trusted device connection before signing in.
+3. Sign in with your device username and password or its user key. To save the login, opt in to the system credential store.
+4. Check the device name and your role in the toolbar before managing services, skills, or deployments. Disconnecting closes the desktop session while tasks continue on the device.
+
+To use assets independently, choose **Create / Restore account** on the home screen or select an existing account and choose **Open assets**. The native confirmation window signs transfers and Bancor trades after you enter your vault password. Asset services must support `asset_owner_v1`. [Local asset workspace](desktop/docs/standalone-assets-20260911.md) · [Security model](desktop/docs/security.md)
+
+## Build from source
+
+CI uses Rust 1.97.1 and Node.js 22. Install your platform's Tauri prerequisites before building locally.
+
+```bash
+git clone https://github.com/MatrixCoreX/Agent-Desktop.git
+cd Agent-Desktop
+git submodule update --init --depth 1
+cd desktop
+node scripts/check-dependencies.mjs
+npm ci --prefix ../runtime/UI
+npm ci
+npm run lint
+npm test
+cargo test --locked --no-default-features
+npm run build
+```
+
+The `runtime` submodule pins the shared UI and product identity configuration. Update its commit in a reviewed change and run the desktop builds against that revision. Desktop code, dependency locks, and workflows live in this repository. [Cross-platform validation](desktop/docs/cross-platform-validation.md) · [Package validation](desktop/docs/wallet-platform-validation-20260912.md)
+
+## 中文
 
 独立的 Tauri 2 桌面工程，可连接已经运行服务的设备，也可直接管理桌面本地资产账户。客户端复用 `runtime/UI/src` 的页面，不运行远端服务、模型或技能。
 
@@ -8,7 +55,7 @@
 
 **0.2.1 内部测试包**已生成 Linux x64、Windows x64、Mac Apple 芯片与 Intel 版本。Linux / Windows 通过 19 项原生界面回归，Mac 通过原生安全、凭据库、安装与启动检查。0.2.1 增加本机发现和 HTTP 连接，以及 Windows x64、macOS Apple 芯片与 Intel 的原生构建和打包支持；对应原生构建、安装与测试的完成状态以 [跨平台验收记录](desktop/docs/cross-platform-validation.md) 为准。Ubuntu 包声明 GLIBC 2.39+、GTK 3、WebKitGTK 4.1 和音视频依赖，Ubuntu 22.04/24.04 尚未验证。
 
-## 安装和使用
+### 安装和使用
 
 0.4.1 延续每账号独立加密、受限密钥进程与新版强密码备份，并增加各系统原生保护适配。Linux、Windows x64、Mac Apple 芯片和 Mac Intel 已完成原生包验收；Windows 另通过 20 项原生界面回归。详见 [本轮平台验收](desktop/docs/wallet-platform-validation-20260912.md)。旧账号首次正确解锁时迁移，公钥不变；旧备份可恢复，建议重新导出。实现与边界见 [密钥保护说明](desktop/docs/wallet-protection-20260911.md) 和 [Windows/Mac 原生保护](desktop/docs/wallet-platform-security-20260912.md)。
 
@@ -62,7 +109,7 @@ Android 版复用设备控制台与本地资产功能，增加手机/平板布�
 
 0.1.2 修复了用户名密码登录时的 CSRF 令牌格式不匹配；原因与回归验证见 [登录修复记录](desktop/docs/login-fix-validation.md)。
 
-## 独立仓库开发
+### 独立仓库开发
 
 ```bash
 git clone https://github.com/MatrixCoreX/Agent-Desktop.git
@@ -97,7 +144,7 @@ npm run build
 
 构建入口通过独立的小型 Rust helper 调用相同的身份验证器，Windows 不需要借助 Bash 解析产品配置。它的锁文件与 target 缓存位于桌面工程内；macOS 显示名和权限清单由配置生成。
 
-## 验证
+### 验证
 
 ```bash
 cd desktop
@@ -109,7 +156,7 @@ python3 tests/native_e2e.py
 
 功能来源清单见 [docs/feature-inventory.md](desktop/docs/feature-inventory.md)，安全合同见 [docs/security.md](desktop/docs/security.md)，本机验证与限制见 [docs/ubuntu-validation.md](desktop/docs/ubuntu-validation.md)。
 
-## 升级与卸载
+### 升级与卸载
 
 安装更新的同名 `.deb` 即可更新本机客户端。客户端更新不会升级或重启设备。内部测试版采用手工安装包更新；签名自动更新 feed 尚未启用，远端设备无法指定客户端更新包。
 

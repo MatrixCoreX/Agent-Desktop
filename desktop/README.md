@@ -1,3 +1,5 @@
-# 桌面客户端
+# Desktop source
 
-[安装、使用、开发与验收说明](../README.md)
+[Installation, usage, development, and validation](../README.md)
+
+[中文安装、使用、开发与验收说明](../README.md#中文)
