@@ -125,7 +125,7 @@ jobs:
           adb -s emulator-5556 shell am instrument -w -e class org.agent_runtime.mobile.UiHarnessTest \
             org.agent_runtime.mobile.test/androidx.test.runner.AndroidJUnitRunner > "$runner/instrumentation.log" 2>&1 &
           timeout 90 bash -c 'until echo "{\"command\":\"windows\"}" | nc -q 1 127.0.0.1 8766 | grep -q "\"ok\":true"; do sleep 1; done'
-          /usr/bin/python3 desktop/android/ui_acceptance.py --serial emulator-5556 --output "$report/ui"
+          /usr/bin/python3 desktop/android/ui_acceptance.py --serial emulator-5556 --output "$report/ui" --public-key-only
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

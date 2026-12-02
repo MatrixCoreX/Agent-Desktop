@@ -62,7 +62,8 @@ class UiHarnessTest {
                 val client=try { server.accept() } catch(_:java.net.SocketTimeoutException) { continue }
                 client.use {
                     it.soTimeout=20000
-                    val line=it.getInputStream().bufferedReader().readLine();require(line.length<1_000_000)
+                    val line = it.getInputStream().bufferedReader().readLine() ?: return@use
+                    require(line.length < 1_000_000)
                     val request=JSONObject(line)
                     val response=try {
                         val value:Any?=when(request.getString("command")) {

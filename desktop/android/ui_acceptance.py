@@ -112,6 +112,57 @@ class Driver:
         time.sleep(.4)
 
 
+
+def fixture_accounts(driver):
+    driver.native('wallet_open')
+    end=time.monotonic()+30
+    while 'wallet' not in driver.call('windows') and time.monotonic()<end: time.sleep(.2)
+    driver.switch('wallet');driver.wait('return !!document.querySelector(".wallet-manager")')
+    status=driver.native('wallet_status')
+    driver.native('wallet_unlock' if status['initialized'] else 'wallet_initialize', {'password':'fixture-vault-password'})
+    status=driver.native('wallet_status')
+    account=next((a for a in status['accounts'] if a['name']=='Phone 一'),None) or driver.native('wallet_create',{'name':'Phone 一'})
+    second=next((a for a in status['accounts'] if a['name']=='Phone 二'),None) or driver.native('wallet_create',{'name':'Phone 二'})
+    return account, second
+
+
+def copy_account_key(driver, account):
+    display_key = 'PUB_K1_' + account['public_key']
+    assert driver.execute("return document.querySelector('[data-home-account] code').textContent") == display_key
+    driver.tap('[data-home-account] button[aria-label="复制完整公钥"]')
+    end=time.monotonic()+3
+    while driver.call('clipboard')!=display_key and time.monotonic()<end: time.sleep(.1)
+    assert driver.call('clipboard')==display_key
+    return display_key
+
+
+def check_public_key_upgrade(driver):
+    fixture = Fixture(driver.output / 'tls')
+    try:
+        driver.wait('return !!document.querySelector(".desktop-home")')
+        account, second = fixture_accounts(driver)
+        driver.switch('main')
+        driver.execute('location.reload()')
+        driver.wait('return !!document.querySelector("#home-asset-account")')
+        driver.native('wallet_select', {'accountId': account['id']})
+        driver.wait('return document.querySelector("[data-home-account]")?.dataset.homeAccount===' + json.dumps(account['id']))
+        display_key = copy_account_key(driver, account)
+        port = fixture.local_server.server_port
+        driver.device('reverse', f'tcp:{port}', f'tcp:{port}')
+        fixture.standalone_api = StandaloneApi(fixture.local_origin, second['public_key'])
+        node = driver.native('wallet_add_node', {'origin': fixture.local_origin})
+        driver.native('wallet_connect_node', {'nodeId': node['id']})
+        driver.execute('document.querySelector("[data-home-open=assets]").click()')
+        driver.wait('return !!document.querySelector("[data-assets-list-ready]")')
+        assert driver.execute("return document.querySelector('[data-assets-account-selector] code').textContent") == display_key
+        driver.execute('[...document.querySelectorAll(".desktop-asset-header nav button")].find(b=>b.textContent.trim()==="Bancor").click()')
+        driver.wait('return !!document.querySelector("[data-bancor-account-selector] code")')
+        assert driver.execute("return document.querySelector('[data-bancor-account-selector] code').textContent") == display_key
+        print('ANDROID_PUBLIC_KEY ok: home, system clipboard, Assets and Bancor')
+    finally:
+        fixture.close()
+
+
 def run(driver):
     fixture = Fixture(driver.output / 'tls')
     # Freshly generated certificates can be one second ahead of the emulator
@@ -147,15 +198,7 @@ def run(driver):
         assert saved['session']['identity']['role']=='admin'
         driver.native('disconnect_device')
         checks.append('Native TLS pairing and encrypted saved-login reuse with metadata-only prefill; main-page wallet command denied; LAN HTTP and untrusted certificate rejected')
-        driver.native('wallet_open')
-        end=time.monotonic()+30
-        while 'wallet' not in driver.call('windows') and time.monotonic()<end: time.sleep(.2)
-        driver.switch('wallet');driver.wait('return !!document.querySelector(".wallet-manager")')
-        status=driver.native('wallet_status')
-        driver.native('wallet_unlock' if status['initialized'] else 'wallet_initialize', {'password':'fixture-vault-password'})
-        status=driver.native('wallet_status')
-        account=next((a for a in status['accounts'] if a['name']=='Phone 一'),None) or driver.native('wallet_create',{'name':'Phone 一'})
-        second=next((a for a in status['accounts'] if a['name']=='Phone 二'),None) or driver.native('wallet_create',{'name':'Phone 二'})
+        account, second = fixture_accounts(driver)
         driver.call('prepareDocument',mode='save')
         assert driver.native('wallet_backup',{'accountId':account['id'],'vaultPassword':'fixture-vault-password','password':'Jasper!flume7-Pebble4-Orbit9-velvet'})
         driver.native('wallet_unlock', {'password':'fixture-vault-password'})
@@ -195,12 +238,7 @@ def run(driver):
         while driver.call('savedDocument')!='Synthetic mobile export' and time.monotonic()<end: time.sleep(.2)
         assert driver.call('savedDocument')=='Synthetic mobile export'
         checks.append('150% system font without horizontal overflow and real Blob-to-SAF export')
-        display_key = 'PUB_K1_' + account['public_key']
-        assert driver.execute("return document.querySelector('[data-home-account] code').textContent") == display_key
-        driver.tap('[data-home-account] button[aria-label="复制完整公钥"]')
-        end=time.monotonic()+3
-        while driver.call('clipboard')!=display_key and time.monotonic()<end: time.sleep(.1)
-        assert driver.call('clipboard')==display_key
+        display_key = copy_account_key(driver, account)
         fixture.standalone_api=StandaloneApi(fixture.local_origin,second['public_key'])
         node=driver.native('wallet_add_node',{'origin':fixture.local_origin})
         driver.native('wallet_connect_node',{'nodeId':node['id']})
@@ -234,9 +272,13 @@ def run(driver):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--serial',default='emulator-5556');parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--public-key-only', action='store_true')
     args=parser.parse_args();driver=Driver(args.serial,args.output)
     try:
-        run(driver)
+        if args.public_key_only:
+            check_public_key_upgrade(driver)
+        else:
+            run(driver)
     finally:
         try:
             driver.call('quit')
