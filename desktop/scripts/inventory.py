@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-UI = ROOT.parent / "UI/src"
+UI = ROOT.parent / "runtime/UI/src"
 app = (UI / "App.tsx").read_text()
 pages = re.findall(r'"([a-z_]+)"', re.search(r'const CONSOLE_PAGES: ConsolePage\[\] = \[([^\]]+)\]', app)[1])
 lines = ["# 网页与桌面复用清单", "", "由 `python3 desktop/scripts/inventory.py` 读取当前 UI 源码生成。", "", "页面直接复用原组件，桌面请求统一经过原生 HTTPS / SSH 连接；业务服务端验收与界面可加载分开记录。", "", "| 页面 | 桌面来源 | 原生传输 | 真实业务端到端验收 |", "| --- | --- | --- | --- |"]

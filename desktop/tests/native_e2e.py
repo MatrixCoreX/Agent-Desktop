@@ -143,7 +143,7 @@ try:
         element = rpc("POST", f"/session/{session_id}/element", {"using": "css selector", "value": selector})
         rpc("POST", f"/session/{session_id}/element/{element['element-6066-11e4-a52e-4f735466cecf']}/value", {"text": text})
     layout_acceptance(execute, resize, click, keys, screenshot, OUT, checks)
-    expected_pages = re.findall(r'"([a-z_]+)"', re.search(r'const CONSOLE_PAGES: ConsolePage\[\] = \[([^\]]+)\]', (ROOT.parent / "UI/src/App.tsx").read_text())[1])
+    expected_pages = re.findall(r'"([a-z_]+)"', re.search(r'const CONSOLE_PAGES: ConsolePage\[\] = \[([^\]]+)\]', (ROOT.parent / "runtime/UI/src/App.tsx").read_text(encoding="utf-8"))[1])
     pages = execute("return [...document.querySelectorAll('[data-desktop-page]')].map(b=>b.dataset.desktopPage)")
     assert set(pages) <= set(expected_pages) and len(pages) >= 10, pages
     for page in pages:
