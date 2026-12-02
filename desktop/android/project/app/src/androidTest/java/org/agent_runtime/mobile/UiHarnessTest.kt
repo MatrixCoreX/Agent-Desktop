@@ -57,6 +57,7 @@ class UiHarnessTest {
         val end=SystemClock.elapsedRealtime()+30*60*1000
         ServerSocket(8765,1,InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout=20000
+            android.util.Log.i("DesktopTestHarness", "bridge ready")
             var quit=false
             while(!quit && SystemClock.elapsedRealtime()<end) {
                 val client=try { server.accept() } catch(_:java.net.SocketTimeoutException) { continue }

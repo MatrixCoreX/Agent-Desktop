@@ -46,7 +46,7 @@ jobs:
           rustup default 1.97.1
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           sudo apt-get update -qq
-          sudo apt-get install -y -qq python3-cryptography python3-pil netcat-openbsd
+          sudo apt-get install -y -qq python3-cryptography python3-pil
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           key: desktop-android-release
@@ -124,7 +124,11 @@ jobs:
           adb -s emulator-5556 forward tcp:8766 tcp:8765
           adb -s emulator-5556 shell am instrument -w -e class org.agent_runtime.mobile.UiHarnessTest \
             org.agent_runtime.mobile.test/androidx.test.runner.AndroidJUnitRunner > "$runner/instrumentation.log" 2>&1 &
-          timeout 90 bash -c 'until echo "{\"command\":\"windows\"}" | nc -q 1 127.0.0.1 8766 | grep -q "\"ok\":true"; do sleep 1; done'
+          timeout 90 bash -c '
+            until adb -s emulator-5556 logcat -d -s DesktopTestHarness:I | grep -q "bridge ready"; do
+              sleep 1
+            done
+          ' || { cat "$runner/instrumentation.log"; exit 1; }
           /usr/bin/python3 desktop/android/ui_acceptance.py --serial emulator-5556 --output "$report/ui" --public-key-only
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
