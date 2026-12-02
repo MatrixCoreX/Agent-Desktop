@@ -103,7 +103,10 @@ try:
             raise AssertionError("wallet manager did not open")
         rpc("POST", f"/session/{session_id}/window", {"handle": next(handle for handle in handles if handle != home)})
         wait_text("设置密钥库密码")
+        # Allow the native focus transition (and its delayed lock check) to finish.
+        time.sleep(.5)
         native("wallet_initialize", {"password": "fixture-vault-password"})
+        native("wallet_unlock", {"password": "fixture-vault-password"})
         wallet_account = native("wallet_create", {"name": "Public-key clipboard fixture"})
         rpc("DELETE", f"/session/{session_id}/window")
         rpc("POST", f"/session/{session_id}/window", {"handle": home})

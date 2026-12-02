@@ -142,9 +142,13 @@ def check_public_key_upgrade(driver):
         driver.wait('return !!document.querySelector(".desktop-home")')
         account, second = fixture_accounts(driver)
         driver.switch('main')
-        driver.execute('location.reload()')
-        driver.wait('return !!document.querySelector("#home-asset-account")')
-        driver.native('wallet_select', {'accountId': account['id']})
+        selection = '#home-asset-account'
+        driver.wait('return !!window.__TAURI_INTERNALS__ && !!document.querySelector("#home-asset-account")')
+        driver.execute(
+            'const select=document.querySelector(arguments[0]);select.value=arguments[1];'
+            'select.dispatchEvent(new Event("change",{bubbles:true}));',
+            [selection, account['id']],
+        )
         driver.wait('return document.querySelector("[data-home-account]")?.dataset.homeAccount===' + json.dumps(account['id']))
         display_key = copy_account_key(driver, account)
         port = fixture.local_server.server_port
