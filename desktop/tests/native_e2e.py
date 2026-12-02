@@ -91,6 +91,33 @@ try:
     wait_text("管理你的设备")
     screenshot("01-device-home")
     checks.append("native WebView startup and device home")
+    if WINDOWS:
+        home = rpc("GET", f"/session/{session_id}/window")
+        execute("window.__TAURI_INTERNALS__.invoke('wallet_open');return true;")
+        for _ in range(100):
+            handles = rpc("GET", f"/session/{session_id}/window/handles")
+            if len(handles) == 2:
+                break
+            time.sleep(.1)
+        else:
+            raise AssertionError("wallet manager did not open")
+        rpc("POST", f"/session/{session_id}/window", {"handle": next(handle for handle in handles if handle != home)})
+        wait_text("设置密钥库密码")
+        native("wallet_initialize", {"password": "fixture-vault-password"})
+        wallet_account = native("wallet_create", {"name": "Public-key clipboard fixture"})
+        rpc("DELETE", f"/session/{session_id}/window")
+        rpc("POST", f"/session/{session_id}/window", {"handle": home})
+        execute("location.reload();return true;")
+        display_key = "PUB_K1_" + wallet_account["public_key"]
+        wait_text(display_key)
+        assert execute("return document.querySelector('[data-home-account] code').textContent") == display_key
+        button = rpc("POST", f"/session/{session_id}/element", {"using": "css selector",
+            "value": '[data-home-account] button[aria-label="复制完整公钥"]'})
+        rpc("POST", f"/session/{session_id}/element/{button['element-6066-11e4-a52e-4f735466cecf']}/click", {})
+        wait_text("已复制")
+        clipboard = subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True).strip()
+        assert clipboard == display_key
+        checks.append("Windows wallet account displays and copies the full PUB_K1 key")
     from discovery_e2e import run as discovery_acceptance
     discovery_acceptance(execute, native, screenshot, checks, wait_text)
     native("add_profile", {"alias": "Rejected HTTP", "connection": {"kind": "https", "origin": "http://192.168.1.2", "ca_pem": None, "ca_sha256": None}}, True)
@@ -145,7 +172,9 @@ try:
     layout_acceptance(execute, resize, click, keys, screenshot, OUT, checks)
     expected_pages = re.findall(r'"([a-z_]+)"', re.search(r'const CONSOLE_PAGES: ConsolePage\[\] = \[([^\]]+)\]', (ROOT.parent / "runtime/UI/src/App.tsx").read_text(encoding="utf-8"))[1])
     pages = execute("return [...document.querySelectorAll('[data-desktop-page]')].map(b=>b.dataset.desktopPage)")
-    assert set(pages) <= set(expected_pages) and len(pages) >= 10, pages
+    fixture_navigation = {"dashboard", "chat", "aipps", "channels", "skill_store",
+                          "memory", "logs", "tasks", "ai_learning"}
+    assert fixture_navigation <= set(pages) <= set(expected_pages), pages
     for page in pages:
         execute("document.querySelector('[data-desktop-page=\"'+arguments[0]+'\"]').click();return true;", [page])
         time.sleep(.3)
@@ -269,35 +298,6 @@ try:
     checks.append("visible password login form enters shared console with real 32-character CSRF contract")
     from local_e2e import run as local_acceptance
     local_acceptance(execute, native, screenshot, checks, wait_text, FIXTURE.local_origin)
-    if WINDOWS:
-        execute("location.reload();return true;")
-        wait_text("管理你的设备")
-        home = rpc("GET", f"/session/{session_id}/window")
-        execute("window.__TAURI_INTERNALS__.invoke('wallet_open');return true;")
-        for _ in range(100):
-            handles = rpc("GET", f"/session/{session_id}/window/handles")
-            if len(handles) == 2:
-                break
-            time.sleep(.1)
-        else:
-            raise AssertionError("wallet manager did not open")
-        rpc("POST", f"/session/{session_id}/window", {"handle": next(handle for handle in handles if handle != home)})
-        wait_text("设置密钥库密码")
-        native("wallet_initialize", {"password": "fixture-vault-password"})
-        wallet_account = native("wallet_create", {"name": "Public-key clipboard fixture"})
-        rpc("DELETE", f"/session/{session_id}/window")
-        rpc("POST", f"/session/{session_id}/window", {"handle": home})
-        execute("location.reload();return true;")
-        display_key = "PUB_K1_" + wallet_account["public_key"]
-        wait_text(display_key)
-        assert execute("return document.querySelector('[data-home-account] code').textContent") == display_key
-        button = rpc("POST", f"/session/{session_id}/element", {"using": "css selector",
-            "value": '[data-home-account] button[aria-label="复制完整公钥"]'})
-        rpc("POST", f"/session/{session_id}/element/{button['element-6066-11e4-a52e-4f735466cecf']}/click", {})
-        wait_text("已复制")
-        clipboard = subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True).strip()
-        assert clipboard == display_key
-        checks.append("Windows wallet account displays and copies the full PUB_K1 key")
     (OUT / "report.json").write_text(json.dumps({"ok": True, "binary":binary, "checks": checks, "measurements":measurements, "requests": FIXTURE.requests}, ensure_ascii=False, indent=2))
     print(json.dumps({"ok": True, "checks": checks}, ensure_ascii=False, indent=2))
 finally:
