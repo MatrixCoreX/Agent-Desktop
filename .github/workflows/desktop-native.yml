@@ -14,6 +14,10 @@ name: Build Desktop Native Test Packages
         default: all
         type: choice
         options: [all, windows, macos]
+      wallet_only:
+        description: Run only the packaged wallet and clipboard check on Windows
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -94,6 +98,7 @@ jobs:
           python tests/macos_installer_contract_test.py
           npm run build:ui
       - name: Native protocol and security tests
+        if: runner.os != 'Windows' || !inputs.wallet_only
         working-directory: desktop
         run: |
           set -euo pipefail
@@ -116,9 +121,11 @@ jobs:
           set -euo pipefail
           cargo install tauri-driver --locked --root .build/tools
           pwsh -NoProfile -File scripts/setup-windows-e2e.ps1
-      - name: Native Windows login, media, AiAPP and layout regressions
+      - name: Native Windows wallet and console verification
         if: runner.os == 'Windows'
         working-directory: desktop
+        env:
+          DESKTOP_NATIVE_WALLET_ONLY: ${{ inputs.wallet_only && '1' || '0' }}
         run: python tests/native_e2e.py "test-results/native-platform/Installed app 测试/agent-desktop.exe"
       - name: Record completed native UI tests
         working-directory: desktop

@@ -97,7 +97,9 @@ pub fn open_window(app: &tauri::AppHandle) -> Result<()> {
         .map_err(|_| "wallet_window_failed")?;
     Ok(())
 }
-#[tauri::command]
+// WebView2 creation must run outside the synchronous IPC handler on Windows.
+#[cfg_attr(target_os = "windows", tauri::command(async))]
+#[cfg_attr(not(target_os = "windows"), tauri::command)]
 pub fn wallet_open(window: WebviewWindow, app: tauri::AppHandle) -> Result<()> {
     main_only(&window)?;
     open_window(&app)

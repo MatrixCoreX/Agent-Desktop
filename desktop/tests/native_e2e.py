@@ -93,7 +93,7 @@ try:
     checks.append("native WebView startup and device home")
     if WINDOWS:
         home = rpc("GET", f"/session/{session_id}/window")
-        execute("window.__TAURI_INTERNALS__.invoke('wallet_open');return true;")
+        native("wallet_open")
         for _ in range(100):
             handles = rpc("GET", f"/session/{session_id}/window/handles")
             if len(handles) == 2:
@@ -118,6 +118,12 @@ try:
         clipboard = subprocess.check_output(["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard -Raw"], text=True).strip()
         assert clipboard == display_key
         checks.append("Windows wallet account displays and copies the full PUB_K1 key")
+        if os.environ.get("DESKTOP_NATIVE_WALLET_ONLY") == "1":
+            screenshot("wallet-public-key")
+            report = {"ok": True, "checks": checks}
+            (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            print(json.dumps(report))
+            raise SystemExit(0)
     from discovery_e2e import run as discovery_acceptance
     discovery_acceptance(execute, native, screenshot, checks, wait_text)
     native("add_profile", {"alias": "Rejected HTTP", "connection": {"kind": "https", "origin": "http://192.168.1.2", "ca_pem": None, "ca_sha256": None}}, True)
