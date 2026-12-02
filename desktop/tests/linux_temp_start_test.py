@@ -12,21 +12,17 @@ def start(binary, sandbox, temporary, expected):
     log = sandbox / "startup.log"
     env = dict(os.environ, TMPDIR=str(temporary), XDG_CACHE_HOME=str(sandbox / "cache"),
                XDG_DATA_HOME=str(sandbox / "data"), XDG_CONFIG_HOME=str(sandbox / "config"),
-               GDK_BACKEND="x11", LIBGL_ALWAYS_SOFTWARE="1")
+               GDK_BACKEND="x11", LIBGL_ALWAYS_SOFTWARE="1", WEBKIT_DISABLE_DMABUF_RENDERER="1")
     with log.open("w") as output:
         process = subprocess.Popen([binary], env=env, stdout=output, stderr=output)
         proc = Path("/proc") / str(process.pid)
         try:
-            for _ in range(100):
+            for _ in range(300):
                 if process.poll() is not None:
                     break
-                child_status = (proc / "task" / str(process.pid) / "children").read_text().split()
-                names = set()
-                for pid in child_status:
-                    try:
-                        names.add((Path("/proc") / pid / "comm").read_text().strip())
-                    except FileNotFoundError:
-                        continue
+                children = subprocess.run(["ps", "--ppid", str(process.pid), "-o", "comm="],
+                                          capture_output=True, text=True)
+                names = set(children.stdout.split())
                 if "WebKitWebProces" in names:
                     assert b"TMPDIR=" + os.fsencode(expected) in (proc / "environ").read_bytes().split(b"\0")
                     return

@@ -47,8 +47,6 @@ jobs:
           debs=(desktop/target/release/bundle/deb/*.deb)
           [[ "${#debs[@]}" -eq 1 ]]
           dpkg-deb -f "${debs[0]}" Package Version Architecture
-          dpkg-deb -x "${debs[0]}" "$RUNNER_TEMP/desktop-extracted"
-          xvfb-run -a python3 desktop/tests/linux_temp_start_test.py "$RUNNER_TEMP/desktop-extracted/usr/bin/agent-desktop"
           cp "${debs[0]}" "${RUNNER_TEMP}/desktop-package/"
           cd "${RUNNER_TEMP}/desktop-package"
           printf '%s\n' "$GITHUB_SHA" > SOURCE_COMMIT
@@ -59,3 +57,7 @@ jobs:
           name: desktop-linux-${{ github.sha }}
           path: ${{ runner.temp }}/desktop-package
           if-no-files-found: error
+      - name: Verify the packaged GTK startup and temporary directory
+        run: |
+          dpkg-deb -x "$RUNNER_TEMP/desktop-package/"*.deb "$RUNNER_TEMP/desktop-extracted"
+          dbus-run-session -- xvfb-run -a python3 desktop/tests/linux_temp_start_test.py "$RUNNER_TEMP/desktop-extracted/usr/bin/agent-desktop"
